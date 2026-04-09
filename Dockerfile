@@ -1,8 +1,7 @@
-FROM rust:buster
+FROM rust:bookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
-RUN echo "deb http://archive.debian.org/debian buster-backports main" >> /etc/apt/sources.list && \
-    sed -i 's/ main$/ main contrib/g' /etc/apt/sources.list && \
+RUN sed -i 's/ main$/ main contrib/g' /etc/apt/sources.list.d/debian.sources && \
     apt update && \
     apt dist-upgrade -y && \
     apt install -y \
@@ -10,7 +9,7 @@ RUN echo "deb http://archive.debian.org/debian buster-backports main" >> /etc/ap
         geoipupdate \
         pdns-backend-remote \
         pdns-server \
-        python-six \
+        python3-six \
         supervisor && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
@@ -22,7 +21,7 @@ RUN useradd -m -d /home/user -p user user
 RUN chown -R user /home/user
 
 ARG db_type
-ENV db_type ${db_type:-mysql}
+ENV db_type=${db_type:-mysql}
 
 COPY --chown=user:user . /home/user/registration_server/
 USER user
